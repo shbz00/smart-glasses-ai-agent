@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import socket
 from pathlib import Path
@@ -27,7 +28,10 @@ def lan_ip() -> str:
 class Pairing:
     def __init__(self, path: Path | None = None) -> None:
         self.path = path or data_dir() / "pairing.json"
-        if self.path.exists():
+        env_token = os.environ.get("RONIE_PAIRING_TOKEN", "").strip()
+        if env_token:  # lets a cloud host (e.g. Railway) set the token without shell access
+            self.token = env_token
+        elif self.path.exists():
             self.token = json.loads(self.path.read_text("utf-8"))["token"]
         else:
             self.token = secrets.token_urlsafe(24)
